@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, History, Pill, LayoutDashboard, Edit2, X, Check, AlertCircle, TrendingUp, TrendingDown, Calendar, IndianRupee, Timer, Trash2 } from 'lucide-react';
+import { Plus, History, Pill, LayoutDashboard, Edit2, X, Check, AlertCircle, TrendingUp, TrendingDown, Calendar, IndianRupee, Timer, Trash2, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 const STORAGE_KEY_LOGS = 'opioid_tracker_logs';
@@ -28,7 +28,7 @@ const toDateTimeLocal = (date) => {
   return d.toISOString().slice(0, 16);
 };
 
-const Navbar = ({ activeTab, setActiveTab }) => {
+const Navbar = ({ activeTab, setActiveTab, showInstall, onInstall }) => {
   const navItems = [
     { id: 'track', icon: Plus, label: 'Track' },
     { id: 'inventory', icon: Pill, label: 'Inventory' },
@@ -42,6 +42,12 @@ const Navbar = ({ activeTab, setActiveTab }) => {
           <span className="text-xs mt-1 font-medium">{item.label}</span>
         </button>
       ))}
+      {showInstall && (
+        <button onClick={onInstall} className={`flex flex-col items-center justify-center w-16 h-14 rounded-xl transition-all duration-200 ${THEME.textDim} animate-pulse`}>
+          <Download size={24} strokeWidth={2} />
+          <span className="text-xs mt-1 font-medium">Install</span>
+        </button>
+      )}
     </div>
   );
 };
@@ -235,6 +241,23 @@ export default function App() {
   const [inventory, setInventory] = useState(0);
   const [avgCost, setAvgCost] = useState(0);
   const [notification, setNotification] = useState(null);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+
+  useEffect(() => {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    });
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredPrompt(null);
+    }
+  };
 
   useEffect(() => {
     const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
@@ -301,7 +324,7 @@ export default function App() {
         {activeTab === 'inventory' && (<InventoryView inventory={inventory} avgCost={avgCost} onUpdateInventory={handleUpdateInventory} />)}
         {activeTab === 'stats' && (<StatsView logs={logs} avgCost={avgCost} onEditLog={handleEditLog} onDeleteLog={handleDeleteLog} />)}
       </main>
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} showInstall={!!deferredPrompt} onInstall={handleInstallClick} />
     </div>
   );
 }
