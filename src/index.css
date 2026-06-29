@@ -2,13 +2,147 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Track Tab: Design Tokens ─── */
 :root {
-  background-color: #09090b;
+  background-color: #050508;
   color: #f4f4f5;
+
+  --track-bg-deep: #050508;
+  --track-glass-bg: rgba(255, 255, 255, 0.03);
+  --track-glass-border: rgba(255, 255, 255, 0.06);
+  --track-glow-primary: #00ffaa;
+  --track-glow-secondary: #10b981;
+  --track-glow-danger: #ff4444;
+  --arcade-neon: #00ffaa;
+  --arcade-neon-hot: #39ffca;
+  --arcade-chrome: #c0c0c8;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--track-bg-deep);
+}
+
+/* Global CRT Scanline Overlay */
+body::after {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.2) 50%
+  );
+  background-size: 100% 4px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ─── Global LED Glow Typography ─── */
+.led-glow-primary {
+  text-shadow: 0 0 5px #00ffaa, 0 0 15px #00ffaa, 0 0 30px #10b981;
+}
+
+.led-glow-danger {
+  text-shadow: 0 0 5px #ff4444, 0 0 15px #ff4444, 0 0 30px #dc2626;
+}
+
+/* Custom scrollbar for terminal/arcade feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: #10b981;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00ffaa;
+}
+
+/* ─── Track Tab: Glassmorphism Utility ─── */
+.track-glass {
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: var(--track-glass-bg);
+  border: 1px solid var(--track-glass-border);
+}
+
+/* ─── Track Tab: Glow Typography ─── */
+.track-text-glow {
+  text-shadow:
+    0 0 20px var(--track-glow-primary),
+    0 0 60px rgba(0, 255, 170, 0.15);
+}
+
+.track-text-glow-danger {
+  text-shadow:
+    0 0 20px var(--track-glow-danger),
+    0 0 60px rgba(255, 68, 68, 0.15);
+}
+
+/* ─── Keyframe Animations ─── */
+
+/* Slow ambient drift for background gradient orbs */
+@keyframes ambient-drift {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  25%      { transform: translate(10%, -15%) scale(1.1); }
+  50%      { transform: translate(-8%, 10%) scale(0.95); }
+  75%      { transform: translate(12%, 5%) scale(1.05); }
+}
+
+/* Timer card glow pulse */
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; filter: blur(12px); }
+  50%      { opacity: 1; filter: blur(16px); }
+}
+
+/* Shimmer sweep across timer card */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* Subtle float for the main button */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* ─── Casino Button Animations ─── */
+@keyframes casino-flash {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 20px rgba(0, 255, 170, 0.4); }
+  50%      { filter: brightness(1.5); box-shadow: 0 0 80px rgba(0, 255, 170, 0.9), inset 0 0 50px rgba(255,255,255,0.9); }
+}
+
+@keyframes casino-press {
+  0%   { transform: scale(1) translateY(-4px); }
+  50%  { transform: scale(0.96) translateY(8px); box-shadow: 0 0 10px rgba(0,255,170,0.5); }
+  100% { transform: scale(1) translateY(-4px); }
+}
+
+@keyframes casino-idle-pulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 170, 0.2), inset 0 0 20px rgba(0, 255, 170, 0.1); }
+  50%      { box-shadow: 0 0 50px rgba(0, 255, 170, 0.5), inset 0 0 40px rgba(0, 255, 170, 0.4); }
+}
+
+/* ─── Reduced Motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  .track-ambient-orb,
+  .track-button-float {
+    animation: none !important;
+  }
+
+  .track-text-glow,
+  .track-text-glow-danger {
+    text-shadow: none !important;
+  }
 }

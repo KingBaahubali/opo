@@ -1,11 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth } from './firebase';
-import {
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-} from 'firebase/auth';
 
 const AuthContext = createContext();
 
@@ -14,28 +7,29 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }) {
-    const [currentUser, setCurrentUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+    // Mock user to bypass login screen
+    const [currentUser, setCurrentUser] = useState({
+        uid: 'local-user',
+        email: 'local@user.com'
+    });
+    const [loading, setLoading] = useState(false);
 
     function signup(email, password) {
-        return createUserWithEmailAndPassword(auth, email, password);
+        console.log("Mock signup", email);
+        return Promise.resolve();
     }
 
     function login(email, password) {
-        return signInWithEmailAndPassword(auth, email, password);
+        console.log("Mock login", email);
+        return Promise.resolve();
     }
 
     function logout() {
-        return signOut(auth);
+        console.log("Mock logout");
+        // Optional: clear local storage on logout if desired? 
+        // For this prototype, we likely just want to stay logged in.
+        return Promise.resolve();
     }
-
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-            setLoading(false);
-        });
-        return unsubscribe;
-    }, []);
 
     const value = {
         currentUser,
@@ -46,7 +40,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={value}>
-            {!loading && children}
+            {loading ? <div className="flex items-center justify-center min-h-screen">Loading...</div> : children}
         </AuthContext.Provider>
     );
 }
